@@ -33,19 +33,20 @@ bool connect_to_wifi(
         cyw43_arch_enable_sta_mode();
         wifi_initialized = true;
     }
-    const char* ssid = ssid_opt ? ssid_opt->c_str() : WIFI_SSID;
-    const char* password = pwd_opt ? pwd_opt->c_str() : WIFI_PASSWORD;
-    int rc = cyw43_arch_wifi_connect_timeout_ms(
-        ssid,
-        password,
-        CYW43_AUTH_WPA2_AES_PSK,
-        60000
-    );
+    return true;
+    // const char* ssid = ssid_opt ? ssid_opt->c_str() : WIFI_SSID;
+    // const char* password = pwd_opt ? pwd_opt->c_str() : WIFI_PASSWORD;
+    // int rc = cyw43_arch_wifi_connect_timeout_ms(
+    //     ssid,
+    //     password,
+    //     CYW43_AUTH_WPA2_AES_PSK,
+    //     60000
+    // );
 
-    if(rc == PICO_OK) {
-        return true;
-    }
-    return false;
+    // if(rc == PICO_OK) {
+    //     return true;
+    // }
+    // return false;
 }
 
 bool disconnect_from_wifi()

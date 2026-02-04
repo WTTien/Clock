@@ -1,5 +1,7 @@
 #include "system.hpp"
 
+#include "hardware/irq.h"
+
 // Core 1 main function to handle USB tasks
 void core1_main() {
     while (true) {
@@ -69,20 +71,23 @@ bool System::init()
   ///////////////////////////////////
 
   // USB
+  irq_clear(XIP_IRQ);
   // Initialize TinyUSB stack
   board_init();
   tusb_init();
+
+  // Launch core 1 to handle USB in the background
+  multicore_launch_core1(core1_main);
+
   // Configure inter-core FIFO interrupt
   multicore_fifo_clear_irq();
   irq_set_enabled(SIO_IRQ_PROC0, true);
-  // Launch core 1 to handle USB in the background
-  multicore_launch_core1(core1_main);
 
   // WiFi and SNTP
 #ifdef CYW43_WL_GPIO_LED_PIN
   connect_to_wifi();
-  try_sync_system_time_sntp();
-  disconnect_from_wifi();
+  // try_sync_system_time_sntp();
+  // disconnect_from_wifi();
 #endif
 
   //////////////////////////////////////////////
@@ -95,6 +100,11 @@ bool System::init()
   gpio_set_function(I2C_SDA_PIN, GPIO_FUNC_I2C);
   gpio_pull_up(I2C_SCL_PIN);
   gpio_pull_up(I2C_SDA_PIN);
+  
+  i2c_hw_t *hw = i2c1_hw;
+  hw->intr_mask = 0;
+  hw->clr_intr;
+  irq_clear(I2C1_IRQ);
   
   //////////////////////////////////
   // Clock_Drivers initialisation //
@@ -194,6 +204,14 @@ void System::run()
     if(should_sleep())
     {
       enter_sleep_mode();
+      
+      char buf[64];
+      uint32_t pending_irqs = nvic_hw->ispr;
+      uint32_t enabled_irqs = nvic_hw->iser;
+      snprintf(buf, sizeof(buf), "Pending IRQs: 0x%08lx\n", pending_irqs);
+      send_to_print_safe(buf);
+      snprintf(buf, sizeof(buf), "Enabled IRQs: 0x%08lx\n", enabled_irqs);
+      send_to_print_safe(buf);
       
       // System is now in sleep mode and will carry out next instruction upon interrupt!
       multicore_fifo_clear_irq();
