@@ -130,6 +130,15 @@ void process_event_queue(System* clock_system)
                         send_to_print_safe("LED 2C turned ON.\n");
                         clock_system->led_2C.set_led(true);
                     }
+                    else if (user_input.comp == "ALL") {
+                        send_to_print_safe("ALL LED turned ON.\n");
+                        clock_system->led_1A.set_led(true);
+                        clock_system->led_2A.set_led(true);
+                        clock_system->led_1B.set_led(true);
+                        clock_system->led_2B.set_led(true);
+                        clock_system->led_1C.set_led(true);
+                        clock_system->led_2C.set_led(true);
+                    }
                     else {
                         send_to_print_safe("Unknown component for LED type!\n");
                     }
@@ -159,6 +168,15 @@ void process_event_queue(System* clock_system)
                     }
                     else if (user_input.comp == "2C") {
                         send_to_print_safe("LED 2C turned OFF.\n");
+                        clock_system->led_2C.set_led(false);
+                    }
+                    else if (user_input.comp == "ALL") {
+                        send_to_print_safe("ALL LED turned OFF.\n");
+                        clock_system->led_1A.set_led(false);
+                        clock_system->led_2A.set_led(false);
+                        clock_system->led_1B.set_led(false);
+                        clock_system->led_2B.set_led(false);
+                        clock_system->led_1C.set_led(false);
                         clock_system->led_2C.set_led(false);
                     }
                     else {
@@ -311,6 +329,13 @@ void process_event_queue(System* clock_system)
                             clock_system->set_to_date_ones(dt.date % 10);
                             
                             clock_system->set_to_month(dt.month);
+
+                            if(dt.minute == 0){
+                                push_string_into_event_queue("[LED] ALL : ON\n");
+                            }
+                            else if(dt.minute == 1){
+                                push_string_into_event_queue("[LED] ALL : OFF\n");
+                            }
                         }
                     }
                     else {
